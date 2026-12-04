@@ -1,0 +1,31 @@
+InventoryIQ — three-minute interview demonstration
+
+OPEN: Double-click LW_Flooring_Inventory_Intelligence_Demo.html in a modern browser. No installation, server, account, internet connection, or API key is required. Keep the HTML file on your laptop. Start at All warehouses, 30 days, 0% demand growth, zero delay, 95% service factor, trained ridge regression.
+
+0:00–0:30 — Frame the demo
+“This is an independent prototype using fictional inventory and two years of simulated weekly demand. It has a real regression model trained locally in the browser. It does not connect to LW Flooring’s systems.”
+
+0:30–1:15 — Explain what the ML actually does
+Open Forecast Lab. Point to 32 SKU/warehouse models, learned coefficients, and the holdout chart. Each model learns from lagged demand, recent averages, time, and annual seasonality. Six chronological backtests forecast four weeks at a time; future actual demand is withheld during each forecast.
+Aggregate sample results: weekly MAE 5.1 cartons, WAPE 10.8%, bias −1.0%. Original weighted baseline: MAE 8.0 cartons, WAPE 16.9%. This comparison uses 768 weekly predictions. These are simulated-data results, not evidence of real company accuracy. Explain WAPE as total absolute forecast error divided by total actual demand, not “89.2% accuracy.” The generator includes seasonal structure that benefits this model.
+
+1:15–2:00 — Connect forecasts to decisions
+Switch the forecast engine to Original weighted baseline, then back to trained ridge regression. In Forecast Lab, compare the selected position’s 30-day demand and purchase quantities. Return to Overview. Baseline scenario in ML mode shows 20 stockout-watch positions and approximately $397,278 suggested purchasing. Set demand to +20% and supplier delay to +15 days: watchlist becomes 29 and indicative purchasing approximately $970,030. These values illustrate sensitivity, not savings or approved spending.
+
+2:00–2:40 — Show preserved workflows
+Open Replenishment & Transfers. Review a transfer candidate and a purchase recommendation. Transfers and purchases are alternatives for review; purchases are not automatically reduced by proposed transfers. Open an inventory row for details. Ask “What should we reorder?” in Ask Your Data; explain that this interface matches keywords and uses computed data, not an LLM. Export analysis for review.
+
+2:40–3:00 — Close with a pilot question
+“Which forecasting or purchasing exception is hardest to handle today? A pilot would use approved historical demand and receipt dates, compare against your existing planning method, and measure out-of-sample performance before operational use.”
+
+DATA AND LIMITS
+History CSV and backtest CSV are available in Forecast Lab. InventoryIQ_Simulated_History.csv contains the complete 104-week dataset, using weekly1…weekly104, oldest first, ending November 8, 2026. Import reads files locally. The original 12-week sample remains compatible, but falls back to the original baseline. Imports need 40 contiguous weeks to train/evaluate ML; no extra history is fabricated. Reset restores the synthetic sample and ML mode.
+
+The model is ridge regression (L2 penalty 0.5), not XGBoost or an LLM. It learns separate weights per SKU/warehouse. No tuning is performed on backtest targets. Four-week backtests do not establish accuracy over 60–90 days. Safety stock is a rough buffer based on weekly backtest RMSE and an independence assumption; service-level selection is not a calibrated guarantee. No freight, supplier minimums, lot matching, inventory-censored sales, scheduled receipt dates, or approved transfer commitments are modeled. No real ERP connection or automatic orders.
+
+VERIFICATION
+Checked JavaScript syntax and execution, 32 reproducible histories, 768 chronological predictions, finite forecasts, training-prefix consistency, scenario-to-purchase integration, engine switching, CSV roundtrip, original CSV fallback, and keyword purchasing answers. Browser checks covered initial dashboard and Forecast Lab rendering. Full source and model code are embedded in the HTML for inspection.
+
+
+LEARNING & IMPROVEMENT ADDITION
+Open the new Learning & Improvement tab to save forecasts, test model candidates, append observations, and review model versions. Follow InventoryIQ_Learning_Quick_Start.txt for the complete sequence and evaluation rules. The active configuration now changes when an eligible candidate is activated, so Forecast Lab metrics may differ from the initial demo figures above.

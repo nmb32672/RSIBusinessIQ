@@ -1,0 +1,39 @@
+InventoryIQ — Learning & Improvement
+
+Open LW_Flooring_Inventory_Intelligence_Demo.html in a modern browser. Everything runs locally; no installation, connection, or API key is needed. Use this updated file rather than the older Downloads copy.
+
+QUICK DEMONSTRATION
+1. Open Learning & Improvement. The initial active model is Ridge v1, with 104 weeks across 32 SKU / warehouse positions.
+2. Click “Save next 4-week forecasts.” These predictions are frozen before the next actuals arrive.
+3. Click “Train & evaluate candidates.” It selects a candidate on tuning weeks 81–92, then checks it once on separate confirmation weeks 93–104. In the initial deterministic sample, active-model WAPE is about 10.20%, candidate WAPE 9.86%, baseline WAPE 15.93%. These are different evaluation periods from Forecast Lab’s 24-week summary. Candidate results are not a statistical guarantee.
+4. Click “Activate candidate” if you want the eligible candidate used across the dashboard. Coefficients, forecasts, stock coverage, and purchasing recommendations recalculate. You can instead keep the current model.
+5. Import InventoryIQ_Simulated_Update_Weeks105_108.csv using “Import new observations CSV.” Alternatively, click “Append 4 simulated weeks.” Both are synthetic demonstration paths. Do not use both for the same period: duplicate or past weeks are rejected.
+6. The saved-forecast section now shows errors against 128 subsequently observed weekly values. Re-evaluate to use fresh confirmation weeks 105–108. Results can improve or worsen; failed candidates cannot be activated.
+7. Choose a saved model configuration and click “Restore selected version” to roll back its settings while retaining current observations. Export a session backup for recovery or transfer to another browser.
+
+REAL DATA UPDATES
+Download the update template. Required columns: sku,warehouse,week,demand. Optional: onHand,reserved,inbound. Quantities are cartons. Week is a relative sequence number, not a calendar date: 105 follows an initial 104-week history. Use an externally agreed weekly calendar when preparing actual data.
+
+Append 1–13 consecutive weeks for every current position. All positions must be aligned to run candidate evaluation. Blank demand, negative values, duplicates, gaps, unknown positions, and reserved stock above on-hand are rejected before changing data. Optional inventory balances update only when supplied; do not expect the app to infer receipts or transfers from demand alone.
+
+The top toolbar “Import CSV” replaces the entire dataset and restarts the learning session. Use the observations importer to preserve learning history. The original 12-week inventory CSV is still supported for baseline forecasts; Learning & Improvement requires at least 64 aligned weeks, and supports up to 500 positions for candidate evaluation.
+
+WHAT THE LOOP DOES
+It automatically refits weights when observations are appended, evaluates five alternative configurations from a six-configuration fixed ridge search, records decisions, and lets you activate eligible settings. Penalties are 0.05, 0.5, and 5, with all-history or trailing-52-week fitting windows. It does not rewrite code or recursively redesign its own evaluation method.
+
+The first evaluation separates 12 tuning weeks and 12 confirmation weeks. After that, at least four new weeks are needed. Each subsequent evaluation uses up to 12 fresh confirmation weeks; the previous twelve weeks are tuning data. No confirmation week can be reused by another adoption decision in the same session. This protects against repeatedly picking the best result on the same holdout, but does not remove all risks from repeated model selection.
+
+Candidate eligibility requires at least 2% relative WAPE reduction versus the active configuration, WAPE no worse than the original baseline, no worse MAE, and absolute bias at most the larger of 5% or active absolute bias. These are illustrative operating rules, not proof of significance. Activation remains a user decision. Evaluation is portfolio-wide and independent of warehouse filters and scenario sliders.
+
+Saved forecasts are a separate forward-looking record made before actuals arrive. They remain unchanged when active models change. If you save overlapping forecasts, each origin / target pair is a separate forecast task; totals are not unique actual weeks. Scenario growth is excluded from evaluation. Historical comparison refits models at each origin and must not be confused with the saved-forecast record.
+
+PERSISTENCE AND RESET
+The app saves the dataset, model settings, saved predictions, and learning history in browser local storage. Storage support for local files varies; a visible status explains whether persistence succeeded. Export a JSON backup before moving the HTML, switching browsers, or closing a session when storage is unavailable. A backup contains the imported data, so store it appropriately.
+
+“Reset scenario” clears demand / delay / horizon controls while preserving observations and learning history. “Restore demo data & restart learning” in the recovery section explicitly returns to the initial synthetic dataset. Restore a JSON session backup to recover previous work. Model rollback restores configuration and retrains on current history; it does not rewind inventory or recover historical coefficients.
+
+LIMITS
+Synthetic demand cannot establish company accuracy. Stockouts can censor sales; the app does not reconstruct lost demand. Only a four-week forecast horizon is evaluated. Safety stock remains an approximate buffer, not a calibrated service guarantee. Purchases and transfers remain suggestions and do not create orders.
+
+VERIFICATION
+Automated checks cover model fitting, separate tuning and confirmation, no reuse of confirmation weeks, passing and failing gates, activation and rollback, immutable saved forecasts, append-only import validation, saved-session reload, JSON backup, legacy CSV compatibility, and scenario-to-purchase integration. Browser checks exercise the actual learning controls and data updates.
